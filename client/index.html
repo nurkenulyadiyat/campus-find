@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CampusFind</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <a class="brand" href="/">Campus<span>Find</span></a>
+            <span class="header-note">Lost &amp; Found</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="intro">
+            <p class="eyebrow">CAMPUS NOTICEBOARD</p>
+            <h1>Find what matters.</h1>
+            <p>Report a lost item, share something you found, or reunite an item with its owner.</p>
+        </section>
+        <div class="layout">
+            <section class="panel form-panel">
+                <h2 id="form-heading">Post an item</h2>
+                <form id="item-form">
+                    <label for="title">Item name</label>
+                    <input id="title" name="title" placeholder="e.g. Black headphones" required>
+
+                    <label for="location">Location</label>
+                    <input id="location" name="location" placeholder="e.g. Library" required>
+
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" placeholder="Describe the item..." required></textarea>
+
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="lost">Lost</option>
+                        <option value="found">Found</option>
+                        <option value="returned">Returned</option>
+                    </select>
+                    <button id="save-button" type="submit">Publish item</button>
+                    <button id="cancel-button" type="button" class="secondary" hidden>Cancel editing</button>
+                </form>
+            </section>
+            <section class="board">
+                <h2>Noticeboard</h2>
+                <form id="filter-form" class="filters">
+                    <input id="search" aria-label="Search items" placeholder="Search items or locations">
+                    <select id="filter-status" aria-label="Filter by status">
+                        <option value="">All statuses</option>
+                        <option value="lost">Lost</option>
+                        <option value="found">Found</option>
+                        <option value="returned">Returned</option>
+                    </select>
+                    <button type="submit" class="secondary">Search</button>
+                </form>
+                <p id="message" role="status" aria-live="polite"></p>
+                <p id="count" class="muted"></p>
+                <div id="items" class="items"></div>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
