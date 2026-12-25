@@ -11,7 +11,6 @@ export function errorHandler(err, req, res, next) {
         return res.status(400).json({ message: 'Invalid JSON body' });
     }
 
-    // Express may also report unparseable URLs or oversized bodies as 4xx errors.
     if (Number.isInteger(err.status) && err.status >= 400 && err.status < 500) {
         return res.status(err.status).json({ message: 'Invalid request' });
     }

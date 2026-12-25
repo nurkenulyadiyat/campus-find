@@ -33,8 +33,8 @@ Base path: `/api/items`.
 | --- | --- | --- | --- | --- |
 | GET | /api/items?search=&status= | None | 200 | 400, 500 |
 | GET | /api/items/:id | None | 200 | 400, 404, 500 |
-| POST | /api/items | Item JSON | 201 | 400, 500 |
-| PUT | /api/items/:id | Item JSON | 200 | 400, 404, 500 |
+| POST | /api/items | Item JSON | 201 | 400, 413, 415, 500 |
+| PUT | /api/items/:id | Item JSON | 200 | 400, 404, 413, 415, 500 |
 | DELETE | /api/items/:id | None | 204 | 400, 404, 500 |
 | GET | /api/health | None | 200 | 500 |
 
@@ -51,7 +51,10 @@ POST and PUT require all four fields. The server generates the ID.
 
 Status must be `lost`, `found` or `returned`. Both list filters are optional.
 Search matches title, description and location, case-insensitively.
-Invalid IDs and input return a JSON `message` and status 400.
+Item IDs must contain only decimal digits and have a value from 1 to 9007199254740991.
+Invalid IDs, fields, filters and malformed JSON return 400 with a JSON `message`.
+JSON bodies larger than 100 KiB return 413. An unsupported JSON character set
+or content encoding returns 415.
 Missing items and routes return 404. Unexpected server errors return 500
 without a stack trace.
 

@@ -5,6 +5,8 @@ const message = document.querySelector('#message');
 const saveButton = document.querySelector('#save-button');
 const cancelButton = document.querySelector('#cancel-button');
 let editingId = null;
+let listVersion = 0;
+let editVersion = 0;
 
 async function request(path = '', options = {}) {
     const response = await fetch(API + path, options);
@@ -49,6 +51,7 @@ function render(items) {
         const edit = element('button', 'Edit', 'secondary');
         const remove = element('button', 'Delete', 'danger');
         edit.type = remove.type = 'button';
+        edit.disabled = remove.disabled = saveButton.disabled;
         edit.addEventListener('click', () => startEdit(item.id));
         remove.addEventListener('click', () => deleteItem(item.id));
         actions.append(edit, remove);
@@ -60,21 +63,25 @@ function render(items) {
 }
 
 async function loadItems() {
+    const version = ++listVersion;
     const params = new URLSearchParams({
         search: document.querySelector('#search').value,
         status: document.querySelector('#filter-status').value
     });
 
     try {
-        render(await request('?' + params));
+        const items = await request('?' + params);
+        if (version === listVersion) render(items);
     } catch (error) {
-        notify(error.message, true);
+        if (version === listVersion) notify(error.message, true);
     }
 }
 
 async function startEdit(id) {
+    const version = ++editVersion;
     try {
         const item = await request('/' + id);
+        if (version !== editVersion) return;
 
         editingId = id;
         for (const field of ['title', 'description', 'location', 'status']) {
@@ -87,11 +94,12 @@ async function startEdit(id) {
         form.scrollIntoView({ block: 'nearest' });
         notify('');
     } catch (error) {
-        notify(error.message, true);
+        if (version === editVersion) notify(error.message, true);
     }
 }
 
 function resetForm() {
+    editVersion++;
     editingId = null;
     form.reset();
     document.querySelector('#form-heading').textContent = 'Post an item';
@@ -99,11 +107,19 @@ function resetForm() {
     cancelButton.hidden = true;
 }
 
+function setBusy(busy) {
+    if (busy) editVersion++;
+    for (const field of form.elements) field.disabled = busy;
+    for (const button of list.querySelectorAll('button')) button.disabled = busy;
+}
+
 form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (saveButton.disabled) return;
+
     const data = Object.fromEntries(new FormData(form));
     const updating = editingId !== null;
-    saveButton.disabled = true;
+    setBusy(true);
 
     try {
         await request(updating ? '/' + editingId : '', {
@@ -118,13 +134,14 @@ form.addEventListener('submit', async event => {
     } catch (error) {
         notify(error.message, true);
     } finally {
-        saveButton.disabled = false;
+        setBusy(false);
     }
 });
 
 async function deleteItem(id) {
     if (!confirm('Delete this item?')) return;
 
+    setBusy(true);
     try {
         await request('/' + id, { method: 'DELETE' });
         if (editingId === id) resetForm();
@@ -132,6 +149,8 @@ async function deleteItem(id) {
         await loadItems();
     } catch (error) {
         notify(error.message, true);
+    } finally {
+        setBusy(false);
     }
 }
 
